@@ -1,0 +1,17 @@
+{
+  "name": "optiroute-frontend",
+  "version": "1.0.0",
+  "description": "OptiRoute AI Frontend Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "frontend",
+    "static-server",
+    "optiroute"
+  ],
+  "author": "Kashif190906",
+  "license": "MIT"
+}

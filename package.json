@@ -1,0 +1,40 @@
+{
+  "name": "optiroute-ai",
+  "version": "1.0.0",
+  "description": "OptiRoute AI - Advanced Shortest Distance Finder with Interactive Visualizations",
+  "main": "backend/server.js",
+  "scripts": {
+    "install-all": "cd backend && npm install",
+    "start": "cd backend && npm start",
+    "dev": "cd backend && npm run dev",
+    "test": "echo \"No tests specified\" && exit 0",
+    "deploy": "git add . && git commit -m \"Deploy update\" && git push origin main"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kashif190906/Shortest-Distance-Finder.git"
+  },
+  "keywords": [
+    "shortest-path",
+    "dijkstra",
+    "astar",
+    "bellman-ford",
+    "pathfinding",
+    "graph-algorithms",
+    "route-finder",
+    "maps",
+    "leaflet",
+    "google-maps",
+    "visualization"
+  ],
+  "author": "Kashif190906",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Kashif190906/Shortest-Distance-Finder/issues"
+  },
+  "homepage": "https://github.com/Kashif190906/Shortest-Distance-Finder#readme",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

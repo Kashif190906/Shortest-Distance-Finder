@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiRoute AI - Shortest Distance Finder</title>
+    <meta name="description" content="An advanced full-stack shortest route finder with interactive network graph visualization and real-world map integration.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="glass-header">
+            <div class="logo-area">
+                <div class="logo-glow"></div>
+                <i data-lucide="navigation" class="logo-icon"></i>
+                <h1>OptiRoute <span class="accent-text">AI</span></h1>
+            </div>
+            <div class="tab-navigation">
+                <button class="nav-tab active" data-tab="graph-visualizer">
+                    <i data-lucide="network"></i>
+                    <span>Interactive Network Visualizer</span>
+                </button>
+                <button class="nav-tab" data-tab="map-router">
+                    <i data-lucide="map"></i>
+                    <span>Real-World Map Router</span>
+                </button>
+            </div>
+            <div class="status-indicator">
+                <span class="pulse-dot idle" id="backend-status-dot"></span>
+                <span id="backend-status-text">Backend: Disconnected</span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Side Panel (Shared & Tab-Specific Controls) -->
+            <aside class="glass-panel sidebar">
+                
+                <!-- Tab Specific: Graph Visualizer Controls -->
+                <div id="graph-controls" class="tab-controls active">
+                    <h2>Network Graph Builder</h2>
+                    <p class="section-desc">Create your own node network and watch pathfinding algorithms search in real time.</p>
+                    
+                    <div class="action-grid">
+                        <button id="btn-add-node" class="tool-btn active" title="Click on canvas to add a Node">
+                            <i data-lucide="plus-circle"></i> Add Node
+                        </button>
+                        <button id="btn-add-edge" class="tool-btn" title="Drag from one Node to another to connect them">
+                            <i data-lucide="git-commit"></i> Add Edge
+                        </button>
+                        <button id="btn-clear-canvas" class="danger-btn">
+                            <i data-lucide="trash-2"></i> Clear Network
+                        </button>
+                        <button id="btn-random-graph" class="secondary-btn">
+                            <i data-lucide="shuffle"></i> Generate Random
+                        </button>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="algorithm-select">Solver Algorithm</label>
+                        <select id="algorithm-select" class="glass-select">
+                            <option value="dijkstra">Dijkstra's Algorithm</option>
+                            <option value="astar">A* Search (Heuristic)</option>
+                            <option value="bellman">Bellman-Ford (Neg Weights)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="slider-header">
+                            <label for="speed-range">Visualizer Speed</label>
+                            <span id="speed-val">500ms</span>
+                        </div>
+                        <input type="range" id="speed-range" min="50" max="2000" step="50" value="500" class="glass-slider">
+                    </div>
+
+                    <div class="control-group selector-node-pair">
+                        <div class="node-input-wrapper">
+                            <label for="start-node-select">Source Node</label>
+                            <select id="start-node-select" class="glass-select node-dropdown">
+                                <option value="">Select...</option>
+                            </select>
+                        </div>
+                        <div class="node-input-wrapper">
+                            <label for="end-node-select">Target Node</label>
+                            <select id="end-node-select" class="glass-select node-dropdown">
+                                <option value="">Select...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button id="btn-solve-graph" class="primary-btn solve-btn">
+                        <i data-lucide="play"></i> Run Shortest Path
+                    </button>
+                </div>
+
+                <!-- Tab Specific: Map Router Controls -->
+                <div id="map-controls" class="tab-controls">
+                    <h2>Geospatial Router</h2>
+                    <p class="section-desc">Locate routes on a live map interface using open routing grids or Google Maps APIs.</p>
+                    
+                    <div class="control-group">
+                        <label for="map-provider">Map Provider API</label>
+                        <select id="map-provider" class="glass-select">
+                            <option value="leaflet">Leaflet & OSRM (No API Key Required)</option>
+                            <option value="google">Google Maps API (Requires Key)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group google-key-group hidden">
+                        <label for="google-api-key">Google Maps API Key</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="key"></i>
+                            <input type="password" id="google-api-key" placeholder="AIzaSy..." class="glass-input">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="map-source">Starting Address</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="map-pin" class="source-pin"></i>
+                            <input type="text" id="map-source" placeholder="E.g., Times Square, New York" class="glass-input">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="map-dest">Destination Address</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="navigation-2" class="dest-pin"></i>
+                            <input type="text" id="map-dest" placeholder="E.g., Central Park, New York" class="glass-input">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="travel-mode">Travel Mode</label>
+                        <select id="travel-mode" class="glass-select">
+                            <option value="driving">Driving / Car</option>
+                            <option value="walking">Walking</option>
+                            <option value="bicycling">Bicycling</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-find-route" class="primary-btn solve-btn">
+                        <i data-lucide="search"></i> Find Shortest Route
+                    </button>
+                </div>
+
+                <!-- Dashboard Info Card -->
+                <div class="glass-card status-card">
+                    <div class="card-header">
+                        <i data-lucide="cpu" class="card-icon"></i>
+                        <h3>Algorithm Details</h3>
+                    </div>
+                    <div id="algo-info-content" class="card-body">
+                        <h4 id="algo-title">Dijkstra's Algorithm</h4>
+                        <p id="algo-desc">Guarantees the shortest path in a weighted graph with non-negative edge weights. It visits nodes in order of their distance from the source.</p>
+                        <div class="complexity-badge">
+                            <span>Time: <strong id="algo-time">O((V + E) log V)</strong></span>
+                            <span>Space: <strong id="algo-space">O(V)</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Viewer Panel -->
+            <section class="glass-panel viewer">
+                
+                <!-- Graph Visualizer Canvas Area -->
+                <div id="graph-viewer" class="viewer-tab-content active">
+                    <div class="canvas-wrapper">
+                        <canvas id="graph-canvas"></canvas>
+                        <div class="canvas-instructions">
+                            <span class="kbd">Left Click</span> to add a Node. <span class="kbd">Click & Drag</span> between nodes to connect them. <span class="kbd">Double Click</span> to edit weight.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map Viewer Area -->
+                <div id="map-viewer" class="viewer-tab-content">
+                    <div id="map"></div>
+                    <div id="google-map-fallback" class="hidden">
+                        <div class="fallback-message">
+                            <i data-lucide="alert-triangle"></i>
+                            <h3>Google Maps API Key Required</h3>
+                            <p>To demonstrate Google Maps API directly on VS Code, fill in your Google Maps API Key in the sidebar or run the backend server with your key configured in the <code>.env</code> file.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Metrics Output -->
+                <footer class="metrics-footer">
+                    <div class="metric-box">
+                        <span class="metric-label">Nodes Evaluated</span>
+                        <span class="metric-val" id="metric-nodes">0</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Total Distance</span>
+                        <span class="metric-val" id="metric-distance">0.00 km</span>
+                    </div>
+                    <div class="metric-box path-sequence-box">
+                        <span class="metric-label">Shortest Route Node Path</span>
+                        <span class="metric-val path-seq" id="metric-path">--</span>
+                    </div>
+                    <div class="metric-box flex-grow">
+                        <span class="metric-label">Execution Time</span>
+                        <span class="metric-val text-green" id="metric-time">0.00 ms</span>
+                    </div>
+                </footer>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edge Weight Modal Dialog -->
+    <div id="weight-modal" class="modal">
+        <div class="modal-content glass-card">
+            <h3>Set Edge Weight</h3>
+            <p>Define the cost/distance between Node <span id="node-a-label">A</span> and Node <span id="node-b-label">B</span>.</p>
+            <input type="number" id="edge-weight-input" min="1" max="999" value="10" class="glass-input">
+            <div class="modal-buttons">
+                <button id="btn-cancel-weight" class="secondary-btn">Cancel</button>
+                <button id="btn-save-weight" class="primary-btn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+</body>
+</html>
