@@ -74,39 +74,26 @@ shortest-distance-finder/
 
 ## 🌐 Deploy to Production
 
-Want to deploy your app and share it with the world? We've got you covered!
+### ⚡ Quick Deploy to Render (5 Minutes)
 
-### ⚡ Quick Deploy (5 Minutes)
+Your code is ready! Follow **[DEPLOY.md](DEPLOY.md)** for step-by-step instructions.
 
-**Option 1: Automated Script (Easiest)**
-```bash
-.\deploy-cli.bat
-```
+**Quick Steps:**
+1. Go to [Render Dashboard](https://dashboard.render.com)
+2. Click "New +" → "Blueprint"
+3. Connect repository: `Kashif190906/Shortest-Distance-Finder`
+4. Click "Apply" (Render reads `render.yaml` automatically)
+5. Wait 5-10 minutes for deployment
 
-**Option 2: Manual Deployment**
-See **[START_HERE.md](START_HERE.md)** for step-by-step instructions.
+**After Backend Deploys:**
+1. Update `frontend/app.js` with your backend URL
+2. Deploy frontend as Static Site on Render
 
-### 📚 Deployment Resources
+See **[DEPLOY.md](DEPLOY.md)** for detailed instructions.
 
-| Guide | Use Case |
-|-------|----------|
-| **[START_HERE.md](START_HERE.md)** | 👈 Start here! Quick overview |
-| **[DEPLOY_NOW.md](DEPLOY_NOW.md)** | Fast deployment guide (5 min) |
-| **[deploy-render-cli.md](deploy-render-cli.md)** | Complete CLI deployment guide |
-| **[CLI-COMMANDS.md](CLI-COMMANDS.md)** | Command reference cheat sheet |
-
-### 🛠️ Deployment Scripts
-
-| Script | Purpose |
-|--------|---------|
-| `deploy-cli.bat` | Automated full deployment |
-| `update-backend-url.bat` | Update frontend after backend deploys |
-| `verify-deployment.bat` | Test your deployed application |
-
-### Live Demo
-After deployment, your app will be live at:
-- **Backend API**: `https://optiroute-backend-xxxx.onrender.com`
-- **Frontend App**: `https://optiroute-frontend-xxxx.onrender.com`
+### 🔗 Repository
+- **GitHub**: https://github.com/Kashif190906/Shortest-Distance-Finder
+- **Branch**: main
 
 ---
 
